@@ -27,3 +27,19 @@ function toggleUser(){
     name.innerHTML = users[curId].name;
 
 }
+
+function randomUser(){
+    fetch("https://randomuser.me/api")
+    .then(function(res){
+        return res.json();
+    })
+    .then(function(data){
+        var name = document.getElementById("name");
+        var gender = document.getElementById("gender");
+        var image = document.getElementById("image");
+
+        image.src = data.results[0].picture.large;
+        gender.innerHTML = data.results[0].gender;
+        name.innerHTML = data.results[0].name.first + " " + data.results[0].name.last;
+    })
+}
