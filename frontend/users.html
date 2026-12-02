@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Users</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   STYLES
+   ========================================================= */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --text: #111827;
+  --text-2: #4b5563;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --hover: #f9fafb;
+  --primary: #111827;
+  --primary-hover: #1f2937;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-soft: #fef2f2;
+  --radius: 8px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+
+/* ---------- page ---------- */
+.container { max-width: 960px; margin: 0 auto; padding: 32px 24px 64px; }
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-size: 13px; margin-bottom: 20px; }
+.back:hover { color: var(--text); }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.title { display: flex; align-items: center; gap: 10px; }
+.title h1 { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
+.count { font-size: 13px; font-weight: 500; color: var(--muted); background: #f3f4f6; padding: 1px 8px; border-radius: 999px; }
+
+/* ---------- buttons ---------- */
+.btn { height: 36px; padding: 0 14px; border-radius: var(--radius); border: 1px solid var(--border-strong); background: var(--surface); font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; transition: background .15s, border-color .15s; }
+.btn:hover { background: var(--hover); }
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-danger:hover { background: var(--danger-hover); }
+.btn:disabled { opacity: .6; cursor: default; }
+
+/* ---------- toolbar ---------- */
+.toolbar { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; }
+.search { position: relative; flex: 0 1 280px; }
+.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--muted); }
+.search input { width: 100%; height: 36px; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 0 12px 0 34px; background: var(--surface); }
+.search input:focus, .field input:focus, .field select:focus { outline: 0; border-color: var(--text); box-shadow: 0 0 0 3px rgba(17, 24, 39, .08); }
+.segmented { display: inline-flex; padding: 3px; background: #f3f4f6; border-radius: var(--radius); }
+.segmented button { height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font-size: 13px; font-weight: 500; color: var(--muted); }
+.segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+
+/* ---------- table ---------- */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 10px 16px; background: var(--hover); border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tbody tr { transition: background .15s; }
+tbody tr:hover { background: var(--hover); }
+.user { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.user-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.id { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tag { display: inline-block; font-size: 12px; font-weight: 500; color: var(--text-2); background: #f3f4f6; padding: 2px 8px; border-radius: 999px; }
+.actions { text-align: right; white-space: nowrap; }
+.link { border: 0; background: none; font-size: 13px; font-weight: 500; color: var(--text-2); padding: 6px 8px; border-radius: 6px; }
+.link:hover { background: #f3f4f6; color: var(--text); }
+.link.danger:hover { background: var(--danger-soft); color: var(--danger); }
+.col-id { width: 80px; }
+.col-gender { width: 140px; }
+.col-actions { width: 150px; }
+
+/* ---------- avatar ---------- */
+.avatar { position: relative; flex: none; border-radius: 50%; overflow: hidden; background: #e5e7eb; color: #374151; display: grid; place-items: center; font-weight: 600; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- states ---------- */
+.state { text-align: center; padding: 56px 24px; }
+.state h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.state p { color: var(--muted); margin-bottom: 16px; }
+.skeleton { height: 14px; border-radius: 4px; background: linear-gradient(90deg, #f3f4f6, #e5e7eb, #f3f4f6); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+
+/* ---------- dialog ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(17, 24, 39, .4); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.overlay.show { display: flex; animation: fade .15s ease; }
+.dialog { width: 100%; max-width: 420px; background: var(--surface); border-radius: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, .15); animation: pop .15s ease; }
+.dialog-body { padding: 24px; }
+.dialog h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.dialog .sub { color: var(--muted); margin-bottom: 20px; }
+.dialog-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--border); background: var(--hover); border-radius: 0 0 12px 12px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.field input, .field select { width: 100%; height: 38px; border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 0 12px; background: var(--surface); }
+.photo-row { display: flex; gap: 10px; align-items: center; }
+.photo-row input { flex: 1; }
+.error { display: none; font-size: 13px; color: var(--danger); background: var(--danger-soft); padding: 8px 12px; border-radius: var(--radius); margin-top: 4px; }
+.error.show { display: block; }
+
+/* ---------- toast ---------- */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); opacity: 0; background: var(--primary); color: #fff; font-size: 13px; font-weight: 500; padding: 10px 16px; border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0, 0, 0, .15); transition: opacity .2s, transform .2s; pointer-events: none; z-index: 60; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.error { background: var(--danger); }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (max-width: 640px) {
+  .container { padding: 20px 16px 48px; }
+  .col-id, td.id-cell { display: none; }
+  .col-gender, td.gender-cell { display: none; }
+  .search { flex: 1 1 100%; }
+  td, th { padding-left: 12px; padding-right: 12px; }
+  #random-person { width: 38px; padding: 0; }
+  #random-person .btn-label { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <a class="back" href="/">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+    Home
+  </a>
+
+  <div class="header">
+    <div class="title">
+      <h1>Users</h1>
+      <span class="count" id="count">0</span>
+    </div>
+    <button class="btn btn-primary" id="add-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Add user
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Search" aria-label="Search users">
+    </div>
+    <div class="segmented" role="group" aria-label="Filter by gender">
+      <button data-filter="All" aria-pressed="true">All</button>
+      <button data-filter="Male" aria-pressed="false">Male</button>
+      <button data-filter="Female" aria-pressed="false">Female</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel"></div>
+</div>
+
+<!-- Add / edit dialog -->
+<div class="overlay" id="form-overlay">
+  <form class="dialog" id="user-form" role="dialog" aria-modal="true" aria-labelledby="form-title" novalidate>
+    <div class="dialog-body">
+      <h2 id="form-title">Add user</h2>
+      <p class="sub" id="form-sub">Create a new user.</p>
+      <div class="field">
+        <label for="f-name">Name</label>
+        <input id="f-name" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-gender">Gender</label>
+        <select id="f-gender">
+          <option value="">Select</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-image">Photo</label>
+        <div class="photo-row">
+          <div id="f-preview"></div>
+          <input id="f-image" autocomplete="off" placeholder="URL or GitHub username">
+          <button type="button" class="btn" id="random-person" title="Fill with a random person" aria-label="Fill with a random person">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            <span class="btn-label">Random</span>
+          </button>
+        </div>
+      </div>
+      <div class="error" id="form-error"></div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="save-btn">Add user</button>
+    </div>
+  </form>
+</div>
+
+<!-- Delete dialog -->
+<div class="overlay" id="delete-overlay">
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="dialog-body">
+      <h2 id="delete-title">Delete user</h2>
+      <p class="sub" id="delete-text"></p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="button" class="btn btn-danger" id="delete-confirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   1. SETTINGS
+   ========================================================= */
+var API_URL = "/api/users";
+
+
+/* =========================================================
+   2. REST API CALLS
+   Every call to the server happens in this section.
+   ========================================================= */
+
+// GET /api/users
+function getAllUsers() {
+  return callApi("GET", API_URL);
+}
+
+// GET /api/users/:id
+function getUserById(id) {
+  return callApi("GET", API_URL + "/" + id);
+}
+
+// POST /api/users
+function createUser(user) {
+  return callApi("POST", API_URL, user);
+}
+
+// PATCH /api/users/:id  (only the fields that changed)
+function updateUser(id, changes) {
+  return callApi("PATCH", API_URL + "/" + id, changes);
+}
+
+// DELETE /api/users/:id
+function deleteUser(id) {
+  return callApi("DELETE", API_URL + "/" + id);
+}
+
+// A different server: randomuser.me generates a fake person for us
+function getRandomPerson() {
+  return callApi("GET", "https://randomuser.me/api/");
+}
+
+// Sends the request and returns { ok, status, data }
+function callApi(method, url, body) {
+  var options = { method: method, headers: {} };
+  if (body) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  return fetch(url, options)
+    .then(function (res) {
+      return res.text().then(function (text) {
+        return { ok: res.ok, status: res.status, data: parseJson(text) };
+      });
+    })
+    .catch(function () {
+      return { ok: false, status: 0, data: { message: "Can't reach the server." } };
+    });
+}
+
+
+/* =========================================================
+   3. STATE
+   ========================================================= */
+var users = [];
+var filter = "All";
+var query = "";
+var editingUser = null;
+var deletingUser = null;
+
+var panel = document.getElementById("panel");
+
+
+/* =========================================================
+   4. LIST USERS
+   ========================================================= */
+function loadUsers() {
+  return getAllUsers().then(function (res) {
+    if (!res.ok || !Array.isArray(res.data)) {
+      showLoadError();
+      return;
+    }
+    users = res.data;
+    render();
+  });
+}
+
+function render() {
+  document.getElementById("count").textContent = users.length;
+
+  var visible = users.filter(function (u) {
+    var genderOk = filter === "All" || String(u.gender).toLowerCase() === filter.toLowerCase();
+    var searchOk = String(u.name || "").toLowerCase().indexOf(query) !== -1;
+    return genderOk && searchOk;
+  });
+
+  if (users.length === 0) {
+    showState("No users yet", "Add your first user to get started.", "Add user", function () { openForm(null); });
+    return;
+  }
+  if (visible.length === 0) {
+    showState("No results", "Try a different search or filter.");
+    return;
+  }
+
+  var table = document.createElement("table");
+  table.innerHTML =
+    '<thead><tr>' +
+    '<th>Name</th><th class="col-gender">Gender</th><th class="col-id">ID</th><th class="col-actions"></th>' +
+    '</tr></thead>';
+  var tbody = document.createElement("tbody");
+
+  visible.forEach(function (user) {
+    tbody.appendChild(buildRow(user));
+  });
+
+  table.appendChild(tbody);
+  panel.innerHTML = "";
+  panel.appendChild(table);
+}
+
+function buildRow(user) {
+  var tr = document.createElement("tr");
+
+  var nameCell = document.createElement("td");
+  var wrap = document.createElement("div");
+  wrap.className = "user";
+  var name = document.createElement("span");
+  name.className = "user-name";
+  name.textContent = user.name;
+  wrap.appendChild(buildAvatar(user.name, user.image, 36));
+  wrap.appendChild(name);
+  nameCell.appendChild(wrap);
+
+  var genderCell = document.createElement("td");
+  genderCell.className = "gender-cell";
+  var tag = document.createElement("span");
+  tag.className = "tag";
+  tag.textContent = user.gender || "—";
+  genderCell.appendChild(tag);
+
+  var idCell = document.createElement("td");
+  idCell.className = "id id-cell";
+  idCell.textContent = user.id;
+
+  var actions = document.createElement("td");
+  actions.className = "actions";
+  var edit = document.createElement("button");
+  edit.className = "link";
+  edit.textContent = "Edit";
+  edit.addEventListener("click", function () { startEdit(user.id); });
+  var del = document.createElement("button");
+  del.className = "link danger";
+  del.textContent = "Delete";
+  del.addEventListener("click", function () { openDelete(user); });
+  actions.appendChild(edit);
+  actions.appendChild(del);
+
+  tr.appendChild(nameCell);
+  tr.appendChild(genderCell);
+  tr.appendChild(idCell);
+  tr.appendChild(actions);
+  return tr;
+}
+
+function showState(title, text, buttonText, onClick) {
+  panel.innerHTML = "";
+  var box = document.createElement("div");
+  box.className = "state";
+  var h = document.createElement("h2");
+  h.textContent = title;
+  var p = document.createElement("p");
+  p.textContent = text;
+  box.appendChild(h);
+  box.appendChild(p);
+  if (buttonText) {
+    var b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = buttonText;
+    b.addEventListener("click", onClick);
+    box.appendChild(b);
+  }
+  panel.appendChild(box);
+}
+
+function showLoadError() {
+  document.getElementById("count").textContent = "–";
+  showState("Couldn't load users", "Make sure the server is running, then try again.", "Retry", function () {
+    showLoading();
+    loadUsers();
+  });
+}
+
+function showLoading() {
+  var rows = "";
+  for (var i = 0; i < 3; i++) {
+    rows += '<tr><td><div class="user"><div class="avatar" style="width:36px;height:36px"></div><div class="skeleton" style="width:140px"></div></div></td>' +
+            '<td class="gender-cell"><div class="skeleton" style="width:60px"></div></td>' +
+            '<td class="id-cell"><div class="skeleton" style="width:24px"></div></td><td></td></tr>';
+  }
+  panel.innerHTML = '<table><tbody>' + rows + '</tbody></table>';
+}
+
+
+/* =========================================================
+   5. ADD AND EDIT
+   ========================================================= */
+var formOverlay = document.getElementById("form-overlay");
+var form = document.getElementById("user-form");
+var nameInput = document.getElementById("f-name");
+var genderInput = document.getElementById("f-gender");
+var imageInput = document.getElementById("f-image");
+var formError = document.getElementById("form-error");
+var saveBtn = document.getElementById("save-btn");
+
+// Edit always loads the latest copy of the user from the server first
+function startEdit(id) {
+  getUserById(id).then(function (res) {
+    if (!res.ok) {
+      toast(errorText(res), true);
+      loadUsers();
+      return;
+    }
+    openForm(res.data);
+  });
+}
+
+function openForm(user) {
+  editingUser = user;
+  form.reset();
+  formError.classList.remove("show");
+
+  if (user) {
+    document.getElementById("form-title").textContent = "Edit user";
+    document.getElementById("form-sub").textContent = "Update details for " + user.name + ".";
+    saveBtn.textContent = "Save changes";
+    nameInput.value = user.name || "";
+    genderInput.value = matchOption(user.gender);
+    imageInput.value = user.image || "";
+  } else {
+    document.getElementById("form-title").textContent = "Add user";
+    document.getElementById("form-sub").textContent = "Create a new user.";
+    saveBtn.textContent = "Add user";
+  }
+
+  updatePreview();
+  openOverlay(formOverlay);
+  nameInput.focus();
+}
+
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  if (editingUser) {
+    saveEdit();
+  } else {
+    saveNew();
+  }
+});
+
+function saveNew() {
+  var user = {
+    name: nameInput.value.trim(),
+    gender: genderInput.value,
+    image: toImageUrl(imageInput.value)
+  };
+  if (!user.image) delete user.image;
+
+  // The server checks the fields and replies 400 if something is missing
+  setSaving(true);
+  createUser(user).then(function (res) {
+    setSaving(false);
+    if (!res.ok) {
+      showFormError(res);
+      return;
+    }
+    closeOverlay(formOverlay);
+    toast("User added");
+    loadUsers();
+  });
+}
+
+function saveEdit() {
+  var changes = {};
+  var name = nameInput.value.trim();
+  var gender = genderInput.value;
+  var image = toImageUrl(imageInput.value);
+
+  if (name && name !== editingUser.name) changes.name = name;
+  if (gender && gender !== editingUser.gender) changes.gender = gender;
+  if (image && image !== editingUser.image) changes.image = image;
+
+  if (Object.keys(changes).length === 0) {
+    closeOverlay(formOverlay);
+    return;
+  }
+
+  setSaving(true);
+  updateUser(editingUser.id, changes).then(function (res) {
+    setSaving(false);
+    if (!res.ok) {
+      showFormError(res);
+      return;
+    }
+    closeOverlay(formOverlay);
+    toast("Changes saved");
+    loadUsers();
+  });
+}
+
+function setSaving(isSaving) {
+  saveBtn.disabled = isSaving;
+}
+
+function showFormError(res) {
+  formError.textContent = errorText(res);
+  formError.classList.add("show");
+}
+
+nameInput.addEventListener("input", updatePreview);
+imageInput.addEventListener("input", updatePreview);
+
+function updatePreview() {
+  var holder = document.getElementById("f-preview");
+  holder.innerHTML = "";
+  holder.appendChild(buildAvatar(nameInput.value, toImageUrl(imageInput.value), 38));
+}
+
+document.getElementById("add-btn").addEventListener("click", function () { openForm(null); });
+
+// Random button: always fills the photo; fills name and gender only if they are empty
+var randomBtn = document.getElementById("random-person");
+
+randomBtn.addEventListener("click", function () {
+  randomBtn.disabled = true;
+  getRandomPerson().then(function (res) {
+    randomBtn.disabled = false;
+    if (!res.ok || !res.data || !res.data.results) {
+      toast("Couldn't get a random person.", true);
+      return;
+    }
+    var person = res.data.results[0];
+    imageInput.value = person.picture.large;
+    if (!nameInput.value.trim()) {
+      nameInput.value = person.name.first + " " + person.name.last;
+    }
+    if (!genderInput.value) {
+      genderInput.value = matchOption(person.gender);
+    }
+    updatePreview();
+  });
+});
+
+
+/* =========================================================
+   6. DELETE
+   ========================================================= */
+var deleteOverlay = document.getElementById("delete-overlay");
+var deleteBtn = document.getElementById("delete-confirm");
+
+function openDelete(user) {
+  deletingUser = user;
+  document.getElementById("delete-text").textContent = user.name + " will be permanently removed.";
+  openOverlay(deleteOverlay);
+  deleteBtn.focus();
+}
+
+deleteBtn.addEventListener("click", function () {
+  deleteBtn.disabled = true;
+  deleteUser(deletingUser.id).then(function (res) {
+    deleteBtn.disabled = false;
+    closeOverlay(deleteOverlay);
+    if (!res.ok) {
+      toast(errorText(res), true);
+      return;
+    }
+    toast("User deleted");
+    loadUsers();
+  });
+});
+
+
+/* =========================================================
+   7. SEARCH AND FILTER (no server calls)
+   ========================================================= */
+document.getElementById("search").addEventListener("input", function (event) {
+  query = event.target.value.trim().toLowerCase();
+  render();
+});
+
+document.querySelectorAll(".segmented button").forEach(function (button) {
+  button.addEventListener("click", function () {
+    filter = button.dataset.filter;
+    document.querySelectorAll(".segmented button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b === button));
+    });
+    render();
+  });
+});
+
+
+/* =========================================================
+   8. HELPERS
+   ========================================================= */
+
+// "octocat" -> "https://github.com/octocat.png"
+function toImageUrl(value) {
+  var v = value.trim();
+  if (!v) return "";
+  if (/^[A-Za-z0-9-]{1,39}$/.test(v)) return "https://github.com/" + v + ".png";
+  return v;
+}
+
+function parseJson(text) {
+  if (!text) return null;
+  try { return JSON.parse(text); } catch (e) { return text; }
+}
+
+function errorText(res) {
+  return res.data && res.data.message ? res.data.message : "Something went wrong.";
+}
+
+function matchOption(gender) {
+  var g = String(gender || "").toLowerCase();
+  if (g === "male") return "Male";
+  if (g === "female") return "Female";
+  return g ? "Other" : "";
+}
+
+// Round photo; shows initials if there is no image or it fails to load
+function buildAvatar(name, image, size) {
+  var el = document.createElement("div");
+  el.className = "avatar";
+  el.style.width = size + "px";
+  el.style.height = size + "px";
+  el.style.fontSize = Math.round(size * 0.38) + "px";
+  el.textContent = initials(name);
+  if (image) {
+    var img = document.createElement("img");
+    img.alt = "";
+    img.src = image;
+    img.addEventListener("error", function () { img.remove(); });
+    el.appendChild(img);
+  }
+  return el;
+}
+
+function initials(name) {
+  var parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "";
+  var first = parts[0].charAt(0);
+  var last = parts.length > 1 ? parts[parts.length - 1].charAt(0) : "";
+  return (first + last).toUpperCase();
+}
+
+var toastTimer;
+function toast(message, isError) {
+  var el = document.getElementById("toast");
+  el.textContent = message;
+  el.className = "toast show" + (isError ? " error" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.className = "toast"; }, 2500);
+}
+
+function openOverlay(overlay) {
+  overlay.classList.add("show");
+}
+
+function closeOverlay(overlay) {
+  overlay.classList.remove("show");
+}
+
+document.querySelectorAll(".overlay").forEach(function (overlay) {
+  overlay.addEventListener("click", function (event) {
+    if (event.target === overlay || event.target.hasAttribute("data-close")) closeOverlay(overlay);
+  });
+});
+
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") {
+    closeOverlay(formOverlay);
+    closeOverlay(deleteOverlay);
+  }
+});
+
+
+/* =========================================================
+   9. START
+   ========================================================= */
+showLoading();
+loadUsers();
+</script>
+</body>
+</html>

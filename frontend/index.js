@@ -42,4 +42,7 @@ function randomUser(){
         gender.innerHTML = data.results[0].gender;
         name.innerHTML = data.results[0].name.first + " " + data.results[0].name.last;
     })
+    .catch(function(err){
+        console.log("Error: " + err);
+    })
 }
